@@ -6,10 +6,11 @@
   const DAY = 86400000;
   const SVGNS = "http://www.w3.org/2000/svg";
 
-  // ?dev  → no daily lock, separate save slot (for testing)
+  // ?dev  → no daily lock, separate save slot (local testing only; ignored on the live site)
   // ?reset → wipe saved progress
   const params = new URLSearchParams(location.search);
-  const DEV = params.has("dev");
+  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const DEV = LOCAL && params.has("dev");
   const KEY = "bday-balloons-v1" + (DEV ? "-dev" : "");
 
   const ls = {
