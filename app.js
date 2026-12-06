@@ -26,11 +26,15 @@
 
   // ── time (all in IST) ──────────────────────────────
   const istDay = (t) => new Date(t + IST).toISOString().slice(0, 10);
-  const nextMidnightAfter = (t) => Date.parse(istDay(t) + "T00:00:00+05:30") + DAY;
-  const lastPop = () => state.pops[state.pops.length - 1];
+  // One balloon unlocks each midnight IST, from N-1 days before the birthday
+  // (22 balloons → 7 Dec … 28 Dec). Missed days stay available, so on a new
+  // device she can catch up on every balloon unlocked so far.
+  const START = Date.parse(C.birthday + "T00:00:00+05:30") - (N - 1) * DAY;
   const allDone = () => state.pops.length >= N;
-  const unlockAt = () => (lastPop() ? nextMidnightAfter(lastPop().t) : 0);
-  const canPop = () => !allDone() && (DEV || Date.now() >= unlockAt());
+  const unlocked = (t = Date.now()) => Math.max(0, Math.min(N, Math.floor((t - START) / DAY) + 1));
+  const available = () => (DEV ? N - state.pops.length : unlocked() - state.pops.length);
+  const unlockAt = () => START + state.pops.length * DAY;
+  const canPop = () => !allDone() && available() > 0;
   const fmtDate = (t) =>
     new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
@@ -191,12 +195,13 @@
       main = "All popped! 🎉";
       sub = "Tap any number to reread the notes.";
     } else if (canPop()) {
-      main = state.pops.length ? "A new balloon is ready 🎈" : "Your first balloon is ready 🎈";
-      sub = "Pick any one and pop it.";
+      const n = available();
+      main = !DEV && n > 1 ? `${n} balloons are ready 🎈` : state.pops.length ? "A new balloon is ready 🎈" : "Your first balloon is ready 🎈";
+      sub = !DEV && n > 1 ? "You have some catching up to do. Pop away!" : "Pick any one and pop it.";
     } else {
       const ms = unlockAt() - Date.now();
       const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
-      main = `Next balloon in <b>${pad2(h)}:${pad2(m)}:${pad2(s)}</b>`;
+      main = state.pops.length ? `Next balloon in <b>${pad2(h)}:${pad2(m)}:${pad2(s)}</b>` : `First balloon in <b>${pad2(h)}:${pad2(m)}:${pad2(s)}</b>`;
       sub = "Unlocks at midnight IST.";
     }
     if (C.birthday && !allDone()) {
@@ -264,7 +269,7 @@
     setTimeout(() => g.classList.remove("nope"), 520);
     sound.boop();
     const ms = unlockAt() - Date.now();
-    const h = Math.floor(ms / 3600000), m = Math.ceil((ms % 3600000) / 60000);
+    const mins = Math.ceil(ms / 60000), h = Math.floor(mins / 60), m = mins % 60;
     const when = h ? `${h}h ${m}m` : `${m} min`;
     toast(`${NOPE[Math.floor(Math.random() * NOPE.length)]} Next one in ${when}.`);
   }
