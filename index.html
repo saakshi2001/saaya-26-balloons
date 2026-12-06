@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Balloon Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Kalam:wght@400;700&family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Cinzel:wght@600;800&family=Playfair+Display:ital,wght@0,700;1,500&family=Inter:wght@400;600&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </header>
+
+    <section class="stage">
+      <svg id="art" role="group" aria-label="Balloons arranged as the number 26"></svg>
+    </section>
+
+    <div class="status" id="status" aria-live="polite">
+      <div class="count"><span id="popped">0</span><span class="of">/<span id="total">26</span></span><small>popped</small></div>
+      <div class="state">
+        <p id="stateMain"></p>
+        <p id="stateSub"></p>
+      </div>
+    </div>
+
+    <p class="hint" id="hint">Tap a popped number any time to open that episode again.</p>
+  </main>
+
+  <button class="mute" id="mute" aria-label="Toggle sound">🔊</button>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="cardMeta">
+      <span class="tape"></span>
+      <p class="card-meta" id="cardMeta"></p>
+      <h2 class="card-title" id="cardTitle"></h2>
+      <div class="card-body" id="cardBody"></div>
+      <button class="card-close" id="cardClose">close 💛</button>
+    </div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="config.js"></script>
+  <script src="quiz.js"></script>
+  <script src="days.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
